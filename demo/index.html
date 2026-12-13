@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACE Music V1 Flash — Metal Demo</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --border: #232a3b;
+      --text: #e8edf7;
+      --muted: #8b95ad;
+      --accent: #6c8cff;
+      --accent-hover: #839eff;
+      --danger: #f06565;
+      --ok: #3ddc97;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1a2133;
+      border: 1px solid var(--border);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .badge.warn { color: var(--danger); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, input, select {
+      width: 100%;
+      background: #0d1018;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: #181e2d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle input { width: auto; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    button.primary {
+      background: var(--accent);
+      color: #080b12;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .status-line {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+      min-height: 20px;
+    }
+    .status-line strong { color: var(--text); }
+    pre.logs {
+      background: #090b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      color: #a9b4cc;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    .player-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    audio { width: 100%; margin-top: 8px; }
+    .history-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    a.dl {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    a.dl:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ACE Music V1 Flash</h1>
+        <div style="font-size:13px;color:var(--muted)">Local Apple Silicon Metal inference via audio.cpp (Q4_0)</div>
+      </div>
+      <div id="envBadge" class="badge">Checking runtime...</div>
+    </header>
+
+    <div class="card">
+      <div class="presets">
+        <button class="chip" data-preset="lofi">Lo-Fi Beat (15s)</button>
+        <button class="chip" data-preset="jazz">Jazz Piano Trio (20s)</button>
+        <button class="chip" data-preset="synth">Synthwave (20s)</button>
+        <button class="chip" data-preset="vocal">Indie Folk w/ Vocals (25s)</button>
+      </div>
+
+      <label for="prompt">Music Prompt</label>
+      <textarea id="prompt" rows="3" placeholder="Describe genre, instruments, mood, tempo...">Warm lo-fi hip-hop beat with mellow Rhodes electric piano, soft vinyl crackle, and relaxed boom-bap drums at 82 BPM.</textarea>
+
+      <div style="margin-top:14px">
+        <label for="lyrics">Lyrics (optional — leave blank for instrumental)</label>
+        <textarea id="lyrics" rows="3" placeholder="[Verse]&#10;City lights flicker through the rain..."></textarea>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="duration">Duration (sec)</label>
+          <input id="duration" type="number" min="5" max="180" value="15" />
+        </div>
+        <div>
+          <label for="steps">Steps</label>
+          <input id="steps" type="number" min="4" max="40" value="15" />
+        </div>
+        <div>
+          <label for="seed">Seed</label>
+          <input id="seed" type="number" min="0" max="4294967295" value="42" />
+        </div>
+        <div>
+          <label for="language">Language</label>
+          <select id="language">
+            <option value="auto" selected>auto</option>
+            <option value="en">en</option>
+            <option value="es">es</option>
+            <option value="ja">ja</option>
+            <option value="zh">zh</option>
+            <option value="fr">fr</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="toggle">
+          <input id="memSaver" type="checkbox" checked />
+          Memory saver (recommended for 16 GB RAM)
+        </label>
+        <div class="actions">
+          <button id="randomSeed" class="chip" type="button">Random seed</button>
+          <button id="cancelBtn" class="danger" type="button" style="display:none">Cancel</button>
+          <button id="genBtn" class="primary" type="button">Generate</button>
+        </div>
+      </div>
+
+      <div id="statusLine" class="status-line"></div>
+      <pre id="logs" class="logs"></pre>
+
+      <div id="playerBox" class="player-box">
+        <div class="meta">
+          <strong id="playerTitle">Generated Track</strong>
+          <a id="downloadLink" class="dl" href="#" download>Download WAV</a>
+        </div>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+    </div>
+
+    <div class="card">
+      <label style="margin-bottom:10px">Recent Generations</label>
+      <div id="historyList" style="font-size:13px;color:var(--muted)">No tracks generated yet.</div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      lofi: {
+        prompt: "Warm lo-fi hip-hop beat with mellow Rhodes electric piano, soft vinyl crackle, and relaxed boom-bap drums at 82 BPM.",
+        lyrics: "",
+        duration: 15,
+      },
+      jazz: {
+        prompt: "An instrumental piano trio with upright bass and brushed snare drums, late-night smoky jazz club feel.",
+        lyrics: "",
+        duration: 20,
+      },
+      synth: {
+        prompt: "Energetic 1980s synthwave with pulsing analog bassline, bright arpeggiated synths, and gated reverb drums at 118 BPM.",
+        lyrics: "",
+        duration: 20,
+      },
+      vocal: {
+        prompt: "Warm indie folk song with fingerpicked acoustic guitar, soft tambourine, and intimate female vocals.",
+        lyrics: "[Verse]\nMorning light spills across the wooden floor\nCoffee steam rising by the open door\n[Chorus]\nTake it slow, let the quiet carry on\nEvery small moment turns into a song",
+        duration: 25,
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let currentJobId = null;
+    let pollTimer = null;
+
+    document.querySelectorAll(".chip[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        $("prompt").value = p.prompt;
+        $("lyrics").value = p.lyrics;
+        $("duration").value = p.duration;
+      });
+    });
+
+    $("randomSeed").addEventListener("click", () => {
+      $("seed").value = Math.floor(Math.random() * 1000000);
+    });
+
+    async function refreshStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      const badge = $("envBadge");
+      if (data.cli_ready && data.model_ready) {
+        badge.textContent = `Metal Ready · ${data.model_name}`;
+        badge.classList.remove("warn");
+      } else {
+        badge.textContent = "Runtime or model missing";
+        badge.classList.add("warn");
+      }
+      renderHistory(data.history || []);
+      if (data.active_job && data.active_job.status === "running" && !currentJobId) {
+        currentJobId = data.active_job.id;
+        setRunningUI(true);
+        startPolling();
+      }
+    }
+
+    function renderHistory(items) {
+      const el = $("historyList");
+      if (!items.length) {
+        el.textContent = "No tracks generated yet.";
+        return;
+      }
+      el.innerHTML = items.map((item) => `
+        <div class="history-item">
+          <div class="meta">
+            <span>${item.created_at} · ${item.duration_sec}s · seed ${item.seed} · generated in ${item.elapsed_sec}s</span>
+            <a class="dl" href="${item.audio_url}" download="${item.filename}">Download WAV</a>
+          </div>
+          <div style="font-size:13px;color:var(--text);margin-bottom:6px">${escapeHtml(item.prompt)}</div>
+          <audio controls preload="none" src="${item.audio_url}"></audio>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setRunningUI(running) {
+      $("genBtn").disabled = running;
+      $("cancelBtn").style.display = running ? "inline-block" : "none";
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!currentJobId) return;
+        const res = await fetch(`/api/job/${currentJobId}`);
+        const job = await res.json();
+        const logsEl = $("logs");
+        if (job.logs && job.logs.length) {
+          logsEl.style.display = "block";
+          logsEl.textContent = job.logs.join("\n");
+          logsEl.scrollTop = logsEl.scrollHeight;
+        }
+        if (job.status === "running") {
+          $("statusLine").innerHTML = `Generating on Metal GPU... <strong>${job.elapsed_sec}s</strong>`;
+        } else {
+          clearInterval(pollTimer);
+          setRunningUI(false);
+          if (job.status === "done") {
+            $("statusLine").innerHTML = `Done in <strong>${job.elapsed_sec}s</strong>.`;
+            $("playerBox").style.display = "block";
+            $("audioPlayer").src = job.audio_url;
+            $("downloadLink").href = job.audio_url;
+            $("downloadLink").download = job.filename;
+            $("playerTitle").textContent = job.filename;
+            refreshStatus();
+          } else if (job.status === "cancelled") {
+            $("statusLine").textContent = "Generation cancelled.";
+          } else {
+            $("statusLine").textContent = `Error: ${job.error || "Generation failed"}`;
+          }
+          currentJobId = null;
+        }
+      }, 1000);
+    }
+
+    $("genBtn").addEventListener("click", async () => {
+      const prompt = $("prompt").value.trim();
+      if (!prompt) {
+        $("statusLine").textContent = "Enter a prompt first.";
+        return;
+      }
+      setRunningUI(true);
+      $("statusLine").textContent = "Starting Metal inference...";
+      $("logs").style.display = "block";
+      $("logs").textContent = "";
+
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          lyrics: $("lyrics").value,
+          duration_sec: Number($("duration").value),
+          steps: Number($("steps").value),
+          seed: Number($("seed").value),
+          language: $("language").value,
+          mem_saver: $("memSaver").checked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setRunningUI(false);
+        $("statusLine").textContent = data.error || "Failed to start job.";
+        return;
+      }
+      currentJobId = data.id;
+      startPolling();
+    });
+
+    $("cancelBtn").addEventListener("click", async () => {
+      if (!currentJobId) return;
+      await fetch(`/api/job/${currentJobId}/cancel`, { method: "POST" });
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>
